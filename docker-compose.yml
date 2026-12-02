@@ -1,0 +1,30 @@
+services:
+  odoo:
+    container_name: odoo
+    image: odoo:20.0
+    env_file: .env
+    depends_on:
+      - odoo-postgres
+    ports:
+      - "8069:8069"
+    volumes:
+      - ./etc/odoo:/etc/odoo
+      - ./addons:/mnt/extra-addons
+      - ./var/lib/odoo:/var/lib/odoo
+    networks:
+      - odoo-network
+    
+  odoo-postgres:
+    container_name: odoo-postgres
+    image: postgres:19
+    env_file: .env
+    volumes:
+      - ./var/lib/postgresql:/var/lib/postgresql
+    networks:
+      - odoo-network
+
+
+networks:
+  odoo-network:
+    driver: bridge
+
