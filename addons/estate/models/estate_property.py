@@ -23,5 +23,19 @@ class EstateProperty(models.Model):
         selection=[("north", "North"), ("south", "South"), ("east", "East"), ("west", "West")]
     )
     active = fields.Boolean(default=False)
+    state = fields.Selection(
+        string="State",
+        selection = [
+            ("new", "New"),
+            ("offer_recieved", "Offer Received"),
+            ("offer_accepted", "Offer Accepted"),
+            ("sold", "Sold"),
+            ("cancelled", "Cancelled")
+        ],
+        required=True,
+        copy=False,
+        default="new"
+
+    )
 
 
