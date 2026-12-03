@@ -1,8 +1,29 @@
 WEB_DB_NAME = odoo_development
 DOCKER = docker
-DOCKER_COMPOSE = ${DOCKER} compose
+DOCKER_COMPOSE = $(DOCKER) compose
 CONTAINER_ODOO = odoo
 CONTAINER_DB = odoo-postgres
+TARGETS = help start stop restart console psql logs odoo db addon
+
+ifeq ($(firstword $(MAKECMDGOALS)),addon)
+ifneq ($(word 2,$(MAKECMDGOALS)),)
+ifneq ($(words $(MAKECMDGOALS)),2)
+$(error Use 'make addon <addon_name>')
+endif
+ifneq ($(filter $(TARGETS),$(word 2,$(MAKECMDGOALS))),)
+$(error Use 'make addon MODULE=<addon_name>' when the addon name matches a Make target)
+endif
+ifneq ($(origin MODULE),undefined)
+$(error Pass the addon name once)
+endif
+MODULE := $(word 2,$(MAKECMDGOALS))
+
+# Make also treats the positional addon name as a goal.
+%: ;
+endif
+endif
+
+export MODULE
 
 help:
 	@echo "Available params"
@@ -13,7 +34,7 @@ help:
 	@echo " psql"
 	@echo " logs odoo"
 	@echo " logs db"
-	@echo " addons <addon_name>  Restart instance and upgrade addon"
+	@echo " addon <addon_name>  Upgrade an addon and restart Odoo"
 
 start:
 	$(DOCKER_COMPOSE) up -d
@@ -22,28 +43,28 @@ stop:
 restart:
 	$(DOCKER_COMPOSE) restart
 console:
-	$(DOCKER) exec -it $(CONTAINER_ODOO) odoo shell --db_host=$(CONTAINER_DB) -d $(WEB_DB_NAME) -r $(CONTAINER_ODOO) -w $(CONTAINER_ODOO)
+	$(DOCKER_COMPOSE) run --rm --no-deps $(CONTAINER_ODOO) odoo shell -d "$(WEB_DB_NAME)"
 psql:
-	$(DOCKER) exec -it $(CONTAINER_DB) psql -U $(CONTAINER_ODOO) -d $(WEB_DB_NAME)
+	$(DOCKER_COMPOSE) exec $(CONTAINER_DB) sh -c 'exec psql -U "$$POSTGRES_USER" -d "$$1"' sh "$(WEB_DB_NAME)"
 
 define log_target
   @if [ "$(1)" = "odoo" ]; then \
 		$(DOCKER_COMPOSE) logs -f $(CONTAINER_ODOO); \
 	elif [ "$(1)" = "db" ]; then \
-	  $(DOCKER_COMPOSE) logs -f $(CONTAINER_ODOO); \
+	  $(DOCKER_COMPOSE) logs -f $(CONTAINER_DB); \
 	else \
-	  echo "Invalid logs params. User 'make logs odoo' or 'make logs db'"; \
+	  echo "Use 'make logs odoo' or 'make logs db'" >&2; exit 2; \
 	fi
 endef
 
 logs:
 	$(call log_target,$(word 2,$(MAKECMDGOALS)))
 
-define upgrade_addon
-	$(DOCKER) exec -it $(CONTAINER_ODOO) odoo --db_host=$(CONTAINER_DB) -d $(WEB_DB_NAME) -r $(CONTAINER_ODOO) -w $(CONTAINER_ODOO) -u $(1)
-endef
+addon:
+	@case "$$MODULE" in \
+	  ""|*[!a-zA-Z0-9_]*) echo "Use 'make addon <addon_name>'" >&2; exit 2 ;; \
+	esac
+	$(DOCKER_COMPOSE) run --rm --no-deps -T $(CONTAINER_ODOO) odoo -d "$(WEB_DB_NAME)" --no-http --stop-after-init -u "$$MODULE"
+	$(DOCKER_COMPOSE) restart $(CONTAINER_ODOO)
 
-addon: restart
-	$(call upgrade_addon,$(word 2, $(MAKECMDGOALS)))
-
-.PHONY: start stop restart console psql logs odoo db
+.PHONY: $(TARGETS)
