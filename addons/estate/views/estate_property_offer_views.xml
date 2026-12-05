@@ -8,13 +8,15 @@
         <field name="partner_id" string="Partner"/>
         <field name="validity"/>
         <field name="date_deadline"/>
+        <button name="action_accept" type="object" icon="check" title="Accept" class="text-success"/>
+        <button name="action_refuse" type="object" icon="close" title="Refuse" class="text-danger"/>
         <field name="status"/>
       </list>
     </field>
   </record>
 
    <record id="estate_property_offer_view_form" model="ir.ui.view">
-    <field name="name">estate.pproperty.offer.form</field>
+    <field name="name">estate.property.offer.form</field>
     <field name="model">estate.property.offer</field>
     <field name="arch" type="xml">
       <form string="Offers">

@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 from datetime import timedelta
 
 
@@ -38,4 +39,20 @@ class EstatePropertyOffer(models.Model):
     def _onchange_date_deadline(self):
         base = self.create_date.date() if self.create_date else fields.Date.today()
         self.validity = (self.date_deadline - base).days
+
+    def action_accept(self):
+        all_offers = self.property_id.offer_ids
+        for rec in self:
+            if any(offer.status == "accepted" for offer in all_offers):
+                raise UserError(_("Two offers cannot be accepted at same time"))
+            rec.status = "accepted"
+            rec.property_id.buyer = rec.partner_id
+            rec.property_id.selling_price = rec.price
+            rec.property_id.state = "offer_accepted"
+            return True
+
+    def action_refuse(self):
+        for rec in self:
+            self.status = "refused"
+            return True
 
