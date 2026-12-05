@@ -32,6 +32,7 @@
         <field name="bedrooms"/>
         <field name="living_area"/>
         <field name="facades"/>
+        <field name="property_type_id"/>
         <separator />
         <filter string="Available" name="state" domain="[('state', 'in', ['new', 'offer_received'])]"/>
         <group>
@@ -47,9 +48,13 @@
     <field name="arch" type="xml">
       <form string="Property">
         <sheet>
-          <h1><field name="name"/></h1>
+          <!-- <group> -->
+            <h1><field name="name"/></h1>
+            <field name="tag_ids" widget="many2many_tags" class="pb-3"/>
+          <!-- </group> -->
           <group>
             <group>
+              <field name="property_type_id"/>
               <field name="postcode"/>
               <field name="expected_price"/>
             </group>
@@ -70,6 +75,15 @@
                 <field name="garden"/>
                 <field name="garden_area"/>
                 <field name="garden_orientation"/>
+              </group>
+            </page>
+            <page string="Offers">
+              <field name="offer_ids" widget="one2many_list"/>
+            </page>
+            <page string="Other Info">
+              <group>
+                <field name="salesperson_id"/>
+                <field name="buyer"/>
               </group>
             </page>
           </notebook>
