@@ -59,7 +59,7 @@
           <!-- </group> -->
           <group>
             <group>
-              <field name="state"/>
+              <!-- <field name="state"/> -->
               <field name="property_type_id"/>
               <field name="postcode"/>
               <field name="date_availability"/>
