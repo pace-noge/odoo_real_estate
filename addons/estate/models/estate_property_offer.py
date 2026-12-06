@@ -21,6 +21,11 @@ class EstatePropertyOffer(models.Model):
     validity = fields.Integer(string="Validity (days)", default=7, store=True)
     date_deadline = fields.Date(string="Deadline", compute="_compute_deadline_date", inverse="_inverse_deadline_date", store=True)
 
+    _check_price = models.Constraint(
+        'CHECK(price >= 0)',
+        "Offer price must be strictly positive."
+    )
+
     @api.depends("validity", "create_date")
     def _compute_deadline_date(self):
         for rec in self:
@@ -49,10 +54,18 @@ class EstatePropertyOffer(models.Model):
             rec.property_id.buyer = rec.partner_id
             rec.property_id.selling_price = rec.price
             rec.property_id.state = "offer_accepted"
-            return True
+        return True
 
     def action_refuse(self):
         for rec in self:
-            self.status = "refused"
-            return True
+            if rec.status == "refused":
+                raise UserError(_("This offer already refused."))
+            if rec.status == "accepted":
+                rec.property_id.selling_price = 0.0
+                rec.property_id.buyer = False
+                rec.property_id.state = "offer_received" if rec.property_id.offer_ids else "new"
+            rec.status = "refused"
+        return True
+
+
 
