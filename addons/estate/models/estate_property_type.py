@@ -6,4 +6,8 @@ class EstatePropertyType(models.Model):
     _description = "Type of property"
 
     name = fields.Char("Type", required=True)
-
+    
+    _property_type_name_uniq  = models.Constraint(
+        'unique (name)',
+        'The name must be unique!'
+    ) 
