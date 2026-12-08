@@ -1,10 +1,8 @@
 from odoo import Command, models
 
 
-
 class EstateProperty(models.Model):
     _inherit = "estate.property"
-    
 
     def action_do_sold_property(self):
         res = super().action_do_sold_property()
@@ -23,17 +21,8 @@ class EstateProperty(models.Model):
                                 "price_unit": prop.selling_price * 0.06,
                             }
                         ),
-                        Command.create(
-                            {
-                                "name": "Admisitrative fees",
-                                "quantity": 1.0,
-                                "price_unit": 100.0
-                            }
-                        )
-                    ]
-
+                        Command.create({"name": "Admisitrative fees", "quantity": 1.0, "price_unit": 100.0}),
+                    ],
                 }
             )
         return res
-
-
