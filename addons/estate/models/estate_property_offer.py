@@ -1,6 +1,7 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from datetime import timedelta
+from odoo.tools.float_utils import float_compare
 
 
 class EstatePropertyOffer(models.Model):
@@ -73,5 +74,18 @@ class EstatePropertyOffer(models.Model):
             rec.status = "refused"
         return True
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('property_id') and vals.get("price"):
+                prop = self.env["estate.property"].browse(vals['property_id'])
 
+                if prop.offer_ids:
+                    max_offer = max(prop.offer_ids.mapped('price'))
+                    if float_compare(vals['price'], max_offer, precision_digits=2) < 0:
+                        raise UserError(_(
+                            "The offer must be higher than %.2f"
+                            ) % max_offer)
+                prop.state = "offer_received"
+        return super().create(vals_list)
 
