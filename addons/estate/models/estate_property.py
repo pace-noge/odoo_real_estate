@@ -106,4 +106,13 @@ class EstateProperty(models.Model):
             ) < 0:
                 raise ValidationError(
                     _('The sellig price must be at least 90% of the expected price. You must reduce expected price if you want to accept this.')
-                )
+                    )
+
+
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_new_or_cancelled(self):
+        for rec in self:
+            if rec.state not in ("new", "cancelled"):
+                raise UserError(_("Only new and cancelled properties can be deleted"))
+
