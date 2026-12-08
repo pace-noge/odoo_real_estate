@@ -8,4 +8,3 @@ class EstatePropertyTag(models.Model):
 
     name = fields.Char(required=True, string="Tag")
     color = fields.Integer("Color")
- 

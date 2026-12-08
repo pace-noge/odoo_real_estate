@@ -1,15 +1,15 @@
-    {
-        "name": "Real Estate",
-        "depends": ["base"],
-        "application": True,
-        "data": [
-            "views/estate_property_views.xml",
-            "views/estate_property_offer_views.xml",
-            "views/estate_property_type_views.xml",
-            "views/estate_property_tag_views.xml",
-            "views/res_users_views.xml",
-            "views/estate_menus.xml",
-            "security/ir.access.csv",
-        ]
-    }
-   
+{
+    "name": "Real Estate",
+    "version": "20.0.1.1.0",
+    "depends": ["base"],
+    "application": True,
+    "data": [
+        "security/ir.access.csv",
+        "views/estate_menus.xml",
+        "views/estate_property_views.xml",
+        "views/estate_property_offer_views.xml",
+        "views/estate_property_type_views.xml",
+        "views/estate_property_tag_views.xml",
+        "views/res_users_views.xml",
+    ],
+}
