@@ -4,6 +4,7 @@
     "depends": ["base"],
     "application": True,
     "data": [
+        "security/estate_security.xml",
         "security/ir.access.csv",
         "views/estate_menus.xml",
         "views/estate_property_views.xml",
