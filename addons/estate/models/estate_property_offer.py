@@ -58,7 +58,7 @@ class EstatePropertyOffer(models.Model):
 
     def action_accept(self):
         all_offers = self.property_id.offer_ids
-        template = self.env.ref("estate.mail_template_offer_accepted", raise_if_not_found=False)
+        template = self.env.ref("estate.email_template_offer_accepted", raise_if_not_found=False)
         for rec in self:
             if any(offer.status == "accepted" for offer in all_offers):
                 raise UserError(_("Two offers cannot be accepted at same time"))
