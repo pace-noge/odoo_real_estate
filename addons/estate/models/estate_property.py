@@ -9,16 +9,17 @@ class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Estate Property"
     _order = "id desc"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
 
     def _default_date_availability(self):
         return fields.Datetime.now() + relativedelta(months=3)
 
-    name = fields.Char("Title", required=True)
+    name = fields.Char("Title", required=True, tracking=True)
     description = fields.Text()
     postcode = fields.Char()
     date_availability = fields.Date("Available From", copy=False, default=_default_date_availability)
-    expected_price = fields.Float(required=True)
-    selling_price = fields.Float(readonly=True, copy=False)
+    expected_price = fields.Float(required=True, tracking=True)
+    selling_price = fields.Float(readonly=True, copy=False, tracking=True)
     bedrooms = fields.Integer(default=2)
     living_area = fields.Integer("Living Area (sqm)")
     facades = fields.Integer()
@@ -41,9 +42,10 @@ class EstateProperty(models.Model):
         required=True,
         copy=False,
         default="new",
+        tracking=True,
     )
     property_type_id = fields.Many2one("estate.property.type", string="Property Type")
-    buyer = fields.Many2one("res.partner", copy=False)
+    buyer = fields.Many2one("res.partner", copy=False, tracking=True)
     salesperson_id = fields.Many2one("res.users", string="Salesman", default=lambda self: self.env.user)
     tag_ids = fields.Many2many("estate.property.tag", string="Tags")
     offer_ids = fields.One2many("estate.property.offer", "property_id", string="Offers")

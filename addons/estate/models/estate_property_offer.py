@@ -58,6 +58,7 @@ class EstatePropertyOffer(models.Model):
 
     def action_accept(self):
         all_offers = self.property_id.offer_ids
+        template = self.env.ref("estate.mail_template_offer_accepted", raise_if_not_found=False)
         for rec in self:
             if any(offer.status == "accepted" for offer in all_offers):
                 raise UserError(_("Two offers cannot be accepted at same time"))
@@ -65,6 +66,12 @@ class EstatePropertyOffer(models.Model):
             rec.property_id.buyer = rec.partner_id
             rec.property_id.selling_price = rec.price
             rec.property_id.state = "offer_accepted"
+
+            if template:
+                template.send_mail(rec.id, force_send=False)
+                rec.property_id.message_post(
+                    body=_("Offer of %2.f from %s accepted. Confirmation email queued", rec.price, rec.partner_id.name)
+                )
         return True
 
     def action_refuse(self):
